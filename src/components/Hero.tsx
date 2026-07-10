@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion'
 import type { ProfileData } from '../types/profile'
-import { BlueprintGrid } from './BlueprintGrid'
+import { PerspectiveGrid } from './PerspectiveGrid'
 
 const container = {
   hidden: {},
@@ -18,7 +18,7 @@ export function Hero({ profile }: { profile: ProfileData }) {
 
   return (
     <section className="relative overflow-hidden border-b border-graphite/15 px-6 py-20 sm:py-24">
-      <BlueprintGrid />
+      <PerspectiveGrid />
       <motion.div
         className={`relative mx-auto max-w-5xl ${
           hasPhoto ? '' : 'max-w-3xl text-center'
@@ -66,12 +66,12 @@ export function Hero({ profile }: { profile: ProfileData }) {
           {hasPhoto && (
             <motion.div
               variants={reduceMotion ? undefined : item}
-              className="flex h-[360px] items-end justify-center sm:h-[420px] sm:justify-end"
+              className="relative h-[440px] overflow-hidden sm:h-[600px]"
             >
               <img
                 src={profile.photoUrl}
                 alt={profile.name}
-                className="h-full w-auto object-contain object-bottom"
+                className="absolute left-1/2 top-0 h-[122%] w-auto -translate-x-1/2 object-contain object-top sm:left-auto sm:right-0 sm:translate-x-0"
               />
             </motion.div>
           )}
