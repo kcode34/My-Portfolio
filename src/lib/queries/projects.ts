@@ -29,6 +29,7 @@ function mapRowToCardData(row: ProjectJoinedRow): ProjectCardData {
     tags: (row.project_tags ?? []).map((tag) => tag.tag),
     heroImageUrl: row.hero_media_url ?? undefined,
     heroAlt: row.title,
+    heroMediaType: row.hero_media_type ?? undefined,
     stats: stats.length > 0 ? stats : undefined,
     awardTitle: row.award_title ?? undefined,
   }

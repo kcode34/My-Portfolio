@@ -1,7 +1,8 @@
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useProjectBySlugQuery } from '../lib/queries/projects'
 import { SectionHeader } from '../components/SectionHeader'
+import { ProjectMediaGallery } from '../components/ProjectMediaGallery'
 
 function setMetaTag(attr: 'name' | 'property', key: string, content: string) {
   let tag = document.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`)
@@ -31,6 +32,14 @@ export function ProjectDetail() {
     }
   }, [project])
 
+  const mediaItems = useMemo(() => {
+    if (!project) return []
+    const hero = project.heroImageUrl
+      ? [{ url: project.heroImageUrl, type: project.heroMediaType ?? 'image', alt: project.heroAlt ?? project.title }]
+      : []
+    return [...hero, ...project.gallery]
+  }, [project])
+
   if (isLoading) {
     return (
       <div className="mx-auto max-w-3xl px-6 py-24 text-center">
@@ -57,7 +66,7 @@ export function ProjectDetail() {
   }
 
   return (
-    <article className="mx-auto max-w-3xl px-6 py-16">
+    <article className="mx-auto max-w-6xl px-6 py-16">
       <Link
         to="/#projects"
         className="mono text-xs text-signal outline-none hover:underline focus-visible:ring-2 focus-visible:ring-plane"
@@ -65,81 +74,72 @@ export function ProjectDetail() {
         ← Back to projects
       </Link>
 
-      <header className="mt-4">
-        <p className="mono text-xs uppercase tracking-wide text-plane">
-          {project.tags.join(' · ')}
-        </p>
-        <h1 className="font-display mt-2 text-3xl font-semibold text-ink sm:text-4xl">
-          {project.title}
-        </h1>
-        <p className="mt-3 text-graphite">{project.summary}</p>
-        {project.awardTitle && (
-          <div className="mono mt-3 inline-flex items-center gap-1.5 rounded border border-amber/40 bg-amber/10 px-2 py-1 text-[11px] text-amber">
-            <span aria-hidden="true">&#9679;</span>
-            {project.awardTitle}
-          </div>
-        )}
-      </header>
+      <div className="mt-6 grid gap-10 lg:grid-cols-2">
+        <div>
+          <ProjectMediaGallery items={mediaItems} />
+        </div>
 
-      {project.stats && project.stats.length > 0 && (
-        <dl className="mono mt-8 grid grid-cols-3 gap-4 border-y border-graphite/15 py-6">
-          {project.stats.map((stat) => (
-            <div key={stat.label}>
-              <dd className="text-xl font-medium text-ink">
-                {stat.value}
-                {stat.unit && <span className="text-sm text-graphite"> {stat.unit}</span>}
-              </dd>
-              <dt className="text-[10px] uppercase tracking-wide text-graphite">
-                {stat.label}
-              </dt>
-            </div>
-          ))}
-        </dl>
-      )}
+        <div>
+          <header>
+            <p className="mono text-xs uppercase tracking-wide text-plane">
+              {project.tags.join(' · ')}
+            </p>
+            <h1 className="font-display mt-2 text-3xl font-semibold text-ink sm:text-4xl">
+              {project.title}
+            </h1>
+            <p className="mt-3 text-graphite">{project.summary}</p>
+            {project.awardTitle && (
+              <div className="mono mt-3 inline-flex items-center gap-1.5 rounded border border-amber/40 bg-amber/10 px-2 py-1 text-[11px] text-amber">
+                <span aria-hidden="true">&#9679;</span>
+                {project.awardTitle}
+              </div>
+            )}
+          </header>
 
-      <div className="mt-10 space-y-8">
-        <section>
-          <SectionHeader index="A" label="Problem" title="The Problem" />
-          <p className="text-ink">{project.problem}</p>
-        </section>
-        <section>
-          <SectionHeader index="B" label="Action" title="The Action" />
-          <p className="text-ink">{project.action}</p>
-          {project.actionTechStack.length > 0 && (
-            <ul className="mono mt-3 flex flex-wrap gap-2 text-xs">
-              {project.actionTechStack.map((tech) => (
-                <li
-                  key={tech}
-                  className="rounded border border-graphite/25 px-2 py-0.5 text-graphite"
-                >
-                  {tech}
-                </li>
+          {project.stats && project.stats.length > 0 && (
+            <dl className="mono mt-6 grid grid-cols-3 gap-4 border-y border-graphite/15 py-6">
+              {project.stats.map((stat) => (
+                <div key={stat.label}>
+                  <dd className="text-xl font-medium text-ink">
+                    {stat.value}
+                    {stat.unit && <span className="text-sm text-graphite"> {stat.unit}</span>}
+                  </dd>
+                  <dt className="text-[10px] uppercase tracking-wide text-graphite">
+                    {stat.label}
+                  </dt>
+                </div>
               ))}
-            </ul>
+            </dl>
           )}
-        </section>
-        <section>
-          <SectionHeader index="C" label="Solution" title="The Solution" />
-          <p className="text-ink">{project.solution}</p>
-        </section>
-      </div>
 
-      {project.gallery.length > 0 && (
-        <section className="mt-10">
-          <SectionHeader index="D" label="Gallery" title="Media" />
-          <div className="grid grid-cols-2 gap-3">
-            {project.gallery.map((item) => (
-              <img
-                key={item.url}
-                src={item.url}
-                alt={item.alt}
-                loading="lazy"
-                className="aspect-video w-full rounded-lg border border-graphite/15 object-cover"
-              />
-            ))}
+          <div className="mt-8 space-y-8">
+            <section>
+              <SectionHeader index="A" label="Problem" title="The Problem" />
+              <p className="text-ink">{project.problem}</p>
+            </section>
+            <section>
+              <SectionHeader index="B" label="Action" title="The Action" />
+              <p className="text-ink">{project.action}</p>
+              {project.actionTechStack.length > 0 && (
+                <ul className="mono mt-3 flex flex-wrap gap-2 text-xs">
+                  {project.actionTechStack.map((tech) => (
+                    <li
+                      key={tech}
+                      className="rounded border border-graphite/25 px-2 py-0.5 text-graphite"
+                    >
+                      {tech}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+            <section>
+              <SectionHeader index="C" label="Solution" title="The Solution" />
+              <p className="text-ink">{project.solution}</p>
+            </section>
           </div>
-        </section>
-      )}
+        </div>
+      </div>
     </article>
   )
 }

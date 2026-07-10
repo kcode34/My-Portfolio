@@ -11,6 +11,7 @@ export interface ProjectCardData {
   tags: string[]
   heroImageUrl?: string
   heroAlt?: string
+  heroMediaType?: 'image' | 'video'
   stats?: ProjectStat[]
   awardTitle?: string
 }
