@@ -14,3 +14,18 @@ export interface ProjectCardData {
   stats?: ProjectStat[]
   awardTitle?: string
 }
+
+export interface GalleryItem {
+  url: string
+  type: 'image' | 'video'
+  alt: string
+}
+
+export interface ProjectDetailData extends ProjectCardData {
+  problem: string
+  action: string
+  actionTechStack: string[]
+  solution: string
+  awardBody?: string
+  gallery: GalleryItem[]
+}
