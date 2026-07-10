@@ -1,16 +1,18 @@
 import { Link } from 'react-router-dom'
 import type { Achievement } from '../types/achievement'
 import { SectionHeader } from './SectionHeader'
+import { StaggerItem, StaggerReveal } from './StaggerReveal'
 
 export function AchievementsList({ achievements }: { achievements: Achievement[] }) {
   return (
     <section id="achievements" className="border-t border-graphite/15 px-6 py-16">
       <div className="mx-auto max-w-5xl">
         <SectionHeader index="04" label="Recognition" title="Achievements" />
-        <ul className="grid gap-4 sm:grid-cols-2">
+        <StaggerReveal as="ul" className="grid gap-4 sm:grid-cols-2">
           {achievements.map((achievement) => (
-            <li
+            <StaggerItem
               key={achievement.title}
+              as="li"
               className="rounded-xl border border-amber/30 bg-amber/5 p-4 shadow-[3px_3px_0_rgba(19,27,46,0.05)]"
             >
               <p className="font-display font-semibold text-ink">
@@ -30,9 +32,9 @@ export function AchievementsList({ achievements }: { achievements: Achievement[]
                   View related project →
                 </Link>
               )}
-            </li>
+            </StaggerItem>
           ))}
-        </ul>
+        </StaggerReveal>
       </div>
     </section>
   )

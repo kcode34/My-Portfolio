@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { useProjectBySlugQuery } from '../lib/queries/projects'
 import { SectionHeader } from '../components/SectionHeader'
 import { ProjectMediaGallery } from '../components/ProjectMediaGallery'
+import { AnimatedStatValue } from '../components/AnimatedStatValue'
 
 function setMetaTag(attr: 'name' | 'property', key: string, content: string) {
   let tag = document.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`)
@@ -101,7 +102,7 @@ export function ProjectDetail() {
               {project.stats.map((stat) => (
                 <div key={stat.label}>
                   <dd className="text-xl font-medium text-ink">
-                    {stat.value}
+                    <AnimatedStatValue value={stat.value} />
                     {stat.unit && <span className="text-sm text-graphite"> {stat.unit}</span>}
                   </dd>
                   <dt className="text-[10px] uppercase tracking-wide text-graphite">

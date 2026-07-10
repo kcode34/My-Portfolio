@@ -1,5 +1,6 @@
 import type { Skill, SkillCategory } from '../types/profile'
 import { SectionHeader } from './SectionHeader'
+import { StaggerItem, StaggerReveal } from './StaggerReveal'
 
 const categoryLabels: Record<SkillCategory, string> = {
   hardware: 'Hardware',
@@ -25,8 +26,8 @@ export function SkillsGrid({ skills, education }: SkillsGridProps) {
   return (
     <section id="about" className="mx-auto max-w-5xl px-6 py-16">
       <SectionHeader index="01" label="Background" title="About" />
-      <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-        <div className="rounded-xl border border-graphite/15 bg-canvas p-5 shadow-[4px_4px_0_rgba(19,27,46,0.05)]">
+      <StaggerReveal className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+        <StaggerItem className="rounded-xl border border-graphite/15 bg-canvas p-5 shadow-[4px_4px_0_rgba(19,27,46,0.05)]">
           <p className="mono text-xs uppercase tracking-wide text-graphite">
             Education
           </p>
@@ -34,10 +35,10 @@ export function SkillsGrid({ skills, education }: SkillsGridProps) {
             {education.degree}
           </p>
           <p className="text-sm text-graphite">{education.institution}</p>
-        </div>
+        </StaggerItem>
         <div className="grid gap-4 sm:grid-cols-3">
           {grouped.map((group) => (
-            <div
+            <StaggerItem
               key={group.category}
               className="rounded-xl border border-graphite/15 bg-canvas p-4 shadow-[3px_3px_0_rgba(19,27,46,0.05)]"
             >
@@ -51,10 +52,10 @@ export function SkillsGrid({ skills, education }: SkillsGridProps) {
                   </li>
                 ))}
               </ul>
-            </div>
+            </StaggerItem>
           ))}
         </div>
-      </div>
+      </StaggerReveal>
     </section>
   )
 }

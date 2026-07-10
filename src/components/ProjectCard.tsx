@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import type { ProjectCardData } from '../types/project'
+import { AnimatedStatValue } from './AnimatedStatValue'
 
 const MotionLink = motion(Link)
 
@@ -109,7 +110,7 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
             {project.stats.map((stat) => (
               <div key={stat.label}>
                 <dd className="text-base font-medium text-ink">
-                  {stat.value}
+                  <AnimatedStatValue value={stat.value} />
                   {stat.unit && (
                     <span className="text-xs text-graphite"> {stat.unit}</span>
                   )}

@@ -1,13 +1,14 @@
 import type { ExperienceEntry } from '../types/experience'
 import { SectionHeader } from './SectionHeader'
+import { StaggerItem, StaggerReveal } from './StaggerReveal'
 
 export function ExperienceTimeline({ entries }: { entries: ExperienceEntry[] }) {
   return (
     <section id="experience" className="mx-auto max-w-5xl px-6 py-16">
       <SectionHeader index="03" label="Track Record" title="Experience" />
-      <ol className="space-y-6 border-l border-graphite/20 pl-6">
+      <StaggerReveal as="ol" className="space-y-6 border-l border-graphite/20 pl-6">
         {entries.map((entry) => (
-          <li key={entry.organization} className="relative">
+          <StaggerItem key={entry.organization} as="li" className="relative">
             <span
               className="absolute -left-[27px] top-1 h-2 w-2 rounded-full bg-plane"
               aria-hidden="true"
@@ -34,9 +35,9 @@ export function ExperienceTimeline({ entries }: { entries: ExperienceEntry[] }) 
                 )}
               </>
             )}
-          </li>
+          </StaggerItem>
         ))}
-      </ol>
+      </StaggerReveal>
     </section>
   )
 }

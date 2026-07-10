@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
+import { motion } from 'framer-motion'
 
 const contactSchema = z.object({
   name: z.string().min(1, 'Name is required'),
@@ -30,10 +31,15 @@ export function ContactForm() {
 
   if (sent) {
     return (
-      <p className="mono rounded-lg border border-signal/40 bg-signal/10 p-4 text-sm text-signal">
+      <motion.p
+        initial={{ opacity: 0, y: -6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, ease: 'easeOut' }}
+        className="mono rounded-lg border border-signal/40 bg-signal/10 p-4 text-sm text-signal"
+      >
         Message received. I'll get back to you soon — email and LinkedIn above
         still work in the meantime.
-      </p>
+      </motion.p>
     )
   }
 
