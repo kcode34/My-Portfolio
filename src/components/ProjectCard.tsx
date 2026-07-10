@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
+import { Link } from 'react-router-dom'
 import type { ProjectCardData } from '../types/project'
+
+const MotionLink = motion(Link)
 
 interface ProjectCardProps {
   project: ProjectCardData
@@ -26,15 +29,15 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
   const indexLabel = String(index + 1).padStart(2, '0')
 
   return (
-    <motion.article
-      className="group relative overflow-hidden rounded-xl border border-graphite/15 bg-canvas shadow-[5px_5px_0_rgba(19,27,46,0.06)] outline-none focus-visible:ring-2 focus-visible:ring-plane focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+    <MotionLink
+      to={`/projects/${project.slug}`}
+      className="group relative block overflow-hidden rounded-xl border border-graphite/15 bg-canvas shadow-[5px_5px_0_rgba(19,27,46,0.06)] outline-none focus-visible:ring-2 focus-visible:ring-plane focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
       onHoverStart={() => setHovered(true)}
       onHoverEnd={() => setHovered(false)}
       onFocus={() => setHovered(true)}
       onBlur={() => setHovered(false)}
       whileHover={reduceMotion ? undefined : { y: -3 }}
       transition={{ duration: 0.2, ease: 'easeOut' }}
-      tabIndex={0}
     >
       <RegistrationMark className="pointer-events-none absolute left-2 top-2 h-3 w-3 text-graphite/30" />
       <RegistrationMark className="pointer-events-none absolute bottom-2 right-2 h-3 w-3 text-graphite/30" />
@@ -119,6 +122,6 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
           </dl>
         )}
       </div>
-    </motion.article>
+    </MotionLink>
   )
 }
