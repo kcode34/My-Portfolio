@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { projects } from '../content/projects'
+import { useProjectBySlugQuery } from '../lib/queries/projects'
 import { SectionHeader } from '../components/SectionHeader'
 
 function setMetaTag(attr: 'name' | 'property', key: string, content: string) {
@@ -15,7 +15,7 @@ function setMetaTag(attr: 'name' | 'property', key: string, content: string) {
 
 export function ProjectDetail() {
   const { slug } = useParams()
-  const project = projects.find((item) => item.slug === slug)
+  const { data: project, isLoading } = useProjectBySlugQuery(slug)
 
   useEffect(() => {
     if (!project) return
@@ -30,6 +30,14 @@ export function ProjectDetail() {
       document.title = 'Judah Cagasan — Embedded Systems Engineer'
     }
   }, [project])
+
+  if (isLoading) {
+    return (
+      <div className="mx-auto max-w-3xl px-6 py-24 text-center">
+        <p className="mono text-sm text-graphite">Loading…</p>
+      </div>
+    )
+  }
 
   if (!project) {
     return (
