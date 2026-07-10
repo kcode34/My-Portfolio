@@ -1,18 +1,45 @@
+import { ProjectCard } from './components/ProjectCard'
+import type { ProjectCardData } from './types/project'
+
+const demoProjects: ProjectCardData[] = [
+  {
+    slug: 'smart-coconut-dehusking-machine',
+    title: 'Smart Coconut Dehusking Machine',
+    summary:
+      'Computer-vision-guided dehusking system built to clear a manual processing bottleneck.',
+    tags: ['Raspberry Pi 4', 'Arduino Uno', 'Computer Vision', 'Mechatronics'],
+    stats: [
+      { label: 'Detection Accuracy', value: '94', unit: '%' },
+      { label: 'Throughput', value: '211', unit: 'units/hr' },
+      { label: 'Cost Reduction', value: '63', unit: '%' },
+    ],
+  },
+  {
+    slug: 'ragnar',
+    title: 'RAGNAR',
+    summary: 'Competition robot built for agility trials at ROBO RUMBLE 2024.',
+    tags: ['Robotics', 'Competition'],
+    awardTitle: 'Agility Master Award — ROBO RUMBLE 2024',
+  },
+]
+
 function App() {
   return (
-    <main className="flex min-h-svh flex-col items-center justify-center gap-4 px-6 text-center">
-      <p className="mono text-sm tracking-wide text-graphite">
-        §00 · SCAFFOLD
-      </p>
-      <h1 className="font-display text-4xl font-semibold text-ink">
-        Judah Cagasan
-      </h1>
-      <p className="max-w-md text-graphite">
-        Embedded Systems Engineer — portfolio scaffold in progress.
-      </p>
-      <span className="mono rounded-lg border border-graphite/20 bg-canvas px-3 py-1 text-sm text-signal shadow-[3px_3px_0_rgba(19,27,46,0.08)]">
-        build: phase 1 / scaffold
-      </span>
+    <main className="mx-auto max-w-5xl px-6 py-16">
+      <header className="mb-10">
+        <p className="mono text-sm tracking-wide text-graphite">
+          §02 · PROJECTS
+        </p>
+        <h1 className="font-display text-3xl font-semibold text-ink">
+          Selected work
+        </h1>
+      </header>
+
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+        {demoProjects.map((project, index) => (
+          <ProjectCard key={project.slug} project={project} index={index} />
+        ))}
+      </div>
     </main>
   )
 }
