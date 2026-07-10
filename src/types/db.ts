@@ -6,6 +6,7 @@ export interface ProfileRow {
   education_institution: string
   education_degree: string
   resume_pdf_url: string | null
+  photo_url: string | null
   updated_at: string
 }
 

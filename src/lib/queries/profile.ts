@@ -39,6 +39,7 @@ export function useProfileData() {
         educationInstitution: row.education_institution,
         educationDegree: row.education_degree,
         resumeUrl: row.resume_pdf_url ?? undefined,
+        photoUrl: row.photo_url ?? undefined,
         skills: (skillsResult.data as SkillRow[]).map(mapSkillRow),
         contactLinks: (linksResult.data as ContactLinkRow[]).map(mapContactLinkRow),
       }
@@ -64,6 +65,7 @@ export interface ProfileFormInput {
   education_institution: string
   education_degree: string
   resume_pdf_url: string | null
+  photo_url: string | null
 }
 
 export function useSaveProfileMutation() {

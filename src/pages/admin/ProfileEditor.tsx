@@ -16,6 +16,7 @@ import {
 import type { ContactLinkTypeRow, SkillCategoryRow } from '../../types/db'
 import { Button, Checkbox, Input, Label, Select, Textarea } from '../../components/admin/AdminUI'
 import { FileUploadField } from '../../components/admin/FileUploadField'
+import { ImageUploadField } from '../../components/admin/ImageUploadField'
 
 const profileSchema = z.object({
   name: z.string().min(1, 'Name is required'),
@@ -34,6 +35,7 @@ export function ProfileEditor() {
   const { data: profileRow, isLoading: profileLoading } = useAdminProfileRow()
   const saveProfile = useSaveProfileMutation()
   const [resumeUrl, setResumeUrl] = useState<string | null>(null)
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
 
   const {
@@ -53,6 +55,7 @@ export function ProfileEditor() {
         education_degree: profileRow.education_degree,
       })
       setResumeUrl(profileRow.resume_pdf_url)
+      setPhotoUrl(profileRow.photo_url)
     }
   }, [profileRow, reset])
 
@@ -60,7 +63,7 @@ export function ProfileEditor() {
     setSaved(false)
     await saveProfile.mutateAsync({
       id: profileRow?.id,
-      input: { ...values, resume_pdf_url: resumeUrl },
+      input: { ...values, resume_pdf_url: resumeUrl, photo_url: photoUrl },
     })
     setSaved(true)
   }
@@ -113,6 +116,15 @@ export function ProfileEditor() {
             maxSizeMb={5}
             currentUrl={resumeUrl}
             onUploaded={setResumeUrl}
+          />
+          <ImageUploadField
+            label="Profile photo"
+            bucket="project-media"
+            pathPrefix="profile"
+            maxSizeMb={10}
+            currentUrl={photoUrl}
+            onUploaded={setPhotoUrl}
+            onRemove={() => setPhotoUrl(null)}
           />
           <div className="flex items-center gap-3">
             <Button type="submit" disabled={isSubmitting}>

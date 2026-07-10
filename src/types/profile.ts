@@ -21,6 +21,7 @@ export interface ProfileData {
   educationInstitution: string
   educationDegree: string
   resumeUrl?: string
+  photoUrl?: string
   skills: Skill[]
   contactLinks: ContactLink[]
 }
