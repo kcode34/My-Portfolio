@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { motion } from 'framer-motion'
+import { supabase } from '../lib/supabase'
 
 const contactSchema = z.object({
   name: z.string().min(1, 'Name is required'),
@@ -12,8 +13,26 @@ const contactSchema = z.object({
 
 type ContactFormValues = z.infer<typeof contactSchema>
 
+const web3formsKey = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY
+
+async function sendEmailNotification(values: ContactFormValues) {
+  if (!web3formsKey) return
+  await fetch('https://api.web3forms.com/submit', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      access_key: web3formsKey,
+      subject: `Portfolio contact from ${values.name}`,
+      from_name: values.name,
+      email: values.email,
+      message: values.message,
+    }),
+  })
+}
+
 export function ContactForm() {
   const [sent, setSent] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
   const {
     register,
     handleSubmit,
@@ -22,9 +41,18 @@ export function ContactForm() {
   } = useForm<ContactFormValues>({ resolver: zodResolver(contactSchema) })
 
   const onSubmit = async (values: ContactFormValues) => {
-    // Wired to the `contact_messages` table once Supabase credentials are live (Phase 4).
-    console.info('Contact form submission (not yet sent to Supabase):', values)
-    await new Promise((resolve) => setTimeout(resolve, 300))
+    setSubmitError(null)
+    const { error } = await supabase.from('contact_messages').insert({
+      name: values.name,
+      email: values.email,
+      message: values.message,
+    })
+    if (error) {
+      setSubmitError("Couldn't send your message. Try again, or email me directly above.")
+      return
+    }
+    // Email delivery is best-effort — the message is already saved above either way.
+    sendEmailNotification(values).catch(() => {})
     setSent(true)
     reset()
   }
@@ -86,6 +114,7 @@ export function ContactForm() {
           <p className="mt-1 text-xs text-amber">{errors.message.message}</p>
         )}
       </div>
+      {submitError && <p className="mono text-xs text-amber">{submitError}</p>}
       <button
         type="submit"
         disabled={isSubmitting}
