@@ -29,7 +29,7 @@ export function ProjectDetail() {
       setMetaTag('property', 'og:image', project.heroImageUrl)
     }
     return () => {
-      document.title = 'Judah Cagasan — Embedded Systems Engineer'
+      document.title = 'Judah Cagasan — Computer Engineering Graduate'
     }
   }, [project])
 

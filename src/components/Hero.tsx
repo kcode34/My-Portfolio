@@ -12,17 +12,20 @@ const item = {
   show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: 'easeOut' } },
 } as const
 
+const buttonBase =
+  'mono inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm outline-none transition-all duration-200 focus-visible:ring-2 focus-visible:ring-plane'
+
 export function Hero({ profile }: { profile: ProfileData }) {
   const reduceMotion = useReducedMotion()
   const hasPhoto = !!profile.photoUrl
 
   return (
-    <section className="relative overflow-hidden border-b border-graphite/15 px-6 py-20 sm:py-24">
-      <PerspectiveGrid />
+    <section
+      className={`relative flex min-h-[640px] items-center overflow-hidden border-b border-graphite/15 px-6 py-16 sm:min-h-[760px] sm:py-20`}
+    >
+      <PerspectiveGrid hasPhoto={hasPhoto} />
       <motion.div
-        className={`relative mx-auto max-w-5xl ${
-          hasPhoto ? '' : 'max-w-3xl text-center'
-        }`}
+        className={`relative mx-auto w-full max-w-5xl ${hasPhoto ? '' : 'max-w-3xl text-center'}`}
         variants={reduceMotion ? undefined : container}
         initial={reduceMotion ? undefined : 'hidden'}
         animate={reduceMotion ? undefined : 'show'}
@@ -33,30 +36,45 @@ export function Hero({ profile }: { profile: ProfileData }) {
               variants={reduceMotion ? undefined : item}
               className="mono text-xs uppercase tracking-wide text-plane"
             >
-              {profile.title}
+              {profile.title.toUpperCase()} · EMBEDDED SYSTEMS / IOT / AUTOMATION
+            </motion.p>
+            <motion.p
+              variants={reduceMotion ? undefined : item}
+              className="font-display mt-4 text-xl font-medium text-graphite sm:text-2xl"
+            >
+              Hi there,
             </motion.p>
             <motion.h1
               variants={reduceMotion ? undefined : item}
-              className="font-display mt-3 text-4xl font-semibold text-ink sm:text-5xl"
+              className="font-display mt-1 text-5xl font-bold leading-[1.05] text-ink text-balance sm:text-6xl lg:text-7xl"
             >
-              {profile.name}
+              I'm {profile.name}
             </motion.h1>
             <motion.p
               variants={reduceMotion ? undefined : item}
-              className={`mt-4 text-graphite ${hasPhoto ? '' : 'mx-auto max-w-2xl'}`}
+              className={`mt-5 text-graphite ${hasPhoto ? '' : 'mx-auto max-w-2xl'}`}
             >
               {profile.bio}
             </motion.p>
-            <motion.div variants={reduceMotion ? undefined : item}>
+            <motion.div
+              variants={reduceMotion ? undefined : item}
+              className={`mt-7 flex flex-wrap gap-3 ${hasPhoto ? '' : 'justify-center'}`}
+            >
+              <a
+                href="#projects"
+                className={`${buttonBase} border border-graphite/25 bg-ink text-canvas shadow-[3px_3px_0_rgba(19,27,46,0.15)] hover:-translate-y-1 hover:shadow-[5px_5px_0_rgba(19,27,46,0.22)]`}
+              >
+                View my work
+              </a>
               {profile.resumeUrl ? (
                 <a
                   href={profile.resumeUrl}
-                  className="mono mt-6 inline-flex items-center gap-2 rounded-lg border border-graphite/25 bg-canvas px-4 py-2 text-sm text-ink shadow-[3px_3px_0_rgba(19,27,46,0.08)] transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-plane"
+                  className={`${buttonBase} border border-graphite/25 bg-canvas text-ink shadow-[3px_3px_0_rgba(19,27,46,0.08)] hover:-translate-y-1 hover:shadow-[5px_5px_0_rgba(19,27,46,0.15)]`}
                 >
                   Download resume
                 </a>
               ) : (
-                <p className="mono mt-6 text-xs text-graphite/70">
+                <p className="mono flex items-center text-xs text-graphite/70">
                   Resume PDF pending upload
                 </p>
               )}
