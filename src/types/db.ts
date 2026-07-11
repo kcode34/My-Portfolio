@@ -7,6 +7,8 @@ export interface ProfileRow {
   education_degree: string
   resume_pdf_url: string | null
   photo_url: string | null
+  about_bio: string | null
+  institution_logo_url: string | null
   updated_at: string
 }
 
@@ -49,6 +51,11 @@ export interface ProjectRow {
   order_index: number
   created_at: string
   updated_at: string
+}
+
+export interface ProjectSkillRow {
+  project_id: string
+  skill_id: string
 }
 
 export interface ProjectTagRow {

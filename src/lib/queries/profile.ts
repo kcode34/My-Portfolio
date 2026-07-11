@@ -7,7 +7,7 @@ import type {
   SkillCategoryRow,
   SkillRow,
 } from '../../types/db'
-import type { ContactLink, ProfileData, Skill } from '../../types/profile'
+import type { ContactLink, ProfileData, Skill, SkillWithProjects } from '../../types/profile'
 
 function mapSkillRow(row: SkillRow): Skill {
   return { category: row.category, name: row.name }
@@ -40,6 +40,8 @@ export function useProfileData() {
         educationDegree: row.education_degree,
         resumeUrl: row.resume_pdf_url ?? undefined,
         photoUrl: row.photo_url ?? undefined,
+        aboutBio: row.about_bio ?? undefined,
+        institutionLogoUrl: row.institution_logo_url ?? undefined,
         skills: (skillsResult.data as SkillRow[]).map(mapSkillRow),
         contactLinks: (linksResult.data as ContactLinkRow[]).map(mapContactLinkRow),
       }
@@ -66,6 +68,8 @@ export interface ProfileFormInput {
   education_degree: string
   resume_pdf_url: string | null
   photo_url: string | null
+  about_bio: string | null
+  institution_logo_url: string | null
 }
 
 export function useSaveProfileMutation() {
@@ -189,6 +193,33 @@ export function useDeleteContactLinkMutation() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-contact-links'] })
       queryClient.invalidateQueries({ queryKey: ['profile-data'] })
+    },
+  })
+}
+
+type SkillProjectJoinRow = SkillRow & {
+  project_skills: { project: { slug: string; title: string; is_published: boolean } | null }[]
+}
+
+export function useSkillsWithProjects() {
+  return useQuery({
+    queryKey: ['skills-with-projects'],
+    queryFn: async (): Promise<SkillWithProjects[]> => {
+      const { data, error } = await supabase
+        .from('skills')
+        .select('*, project_skills(project:projects(slug, title, is_published))')
+        .order('order_index')
+      if (error) throw error
+      return (data as SkillProjectJoinRow[]).map((row) => ({
+        category: row.category,
+        name: row.name,
+        projects: row.project_skills
+          .map((link) => link.project)
+          .filter((project): project is { slug: string; title: string; is_published: boolean } =>
+            Boolean(project?.is_published),
+          )
+          .map((project) => ({ slug: project.slug, title: project.title })),
+      }))
     },
   })
 }

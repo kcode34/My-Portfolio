@@ -5,6 +5,15 @@ export interface Skill {
   name: string
 }
 
+export interface SkillProjectRef {
+  slug: string
+  title: string
+}
+
+export interface SkillWithProjects extends Skill {
+  projects: SkillProjectRef[]
+}
+
 export type ContactLinkType = 'email' | 'linkedin' | 'github'
 
 export interface ContactLink {
@@ -22,6 +31,8 @@ export interface ProfileData {
   educationDegree: string
   resumeUrl?: string
   photoUrl?: string
+  aboutBio?: string
+  institutionLogoUrl?: string
   skills: Skill[]
   contactLinks: ContactLink[]
 }

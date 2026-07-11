@@ -7,7 +7,7 @@ export function AchievementsList({ achievements }: { achievements: Achievement[]
   return (
     <section id="achievements" className="border-t border-graphite/15 px-6 py-16">
       <div className="mx-auto max-w-5xl">
-        <SectionHeader index="04" label="Recognition" title="Achievements" />
+        <SectionHeader index="05" label="Recognition" title="Achievements" />
         <StaggerReveal as="ul" className="grid gap-4 sm:grid-cols-2">
           {achievements.map((achievement) => (
             <StaggerItem

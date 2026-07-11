@@ -24,6 +24,7 @@ const profileSchema = z.object({
   bio: z.string().min(1, 'Bio is required'),
   education_institution: z.string().min(1, 'Institution is required'),
   education_degree: z.string().min(1, 'Degree is required'),
+  about_bio: z.string().optional(),
 })
 
 type ProfileFormValues = z.infer<typeof profileSchema>
@@ -36,6 +37,7 @@ export function ProfileEditor() {
   const saveProfile = useSaveProfileMutation()
   const [resumeUrl, setResumeUrl] = useState<string | null>(null)
   const [photoUrl, setPhotoUrl] = useState<string | null>(null)
+  const [logoUrl, setLogoUrl] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
 
   const {
@@ -53,9 +55,11 @@ export function ProfileEditor() {
         bio: profileRow.bio,
         education_institution: profileRow.education_institution,
         education_degree: profileRow.education_degree,
+        about_bio: profileRow.about_bio ?? '',
       })
       setResumeUrl(profileRow.resume_pdf_url)
       setPhotoUrl(profileRow.photo_url)
+      setLogoUrl(profileRow.institution_logo_url)
     }
   }, [profileRow, reset])
 
@@ -63,7 +67,13 @@ export function ProfileEditor() {
     setSaved(false)
     await saveProfile.mutateAsync({
       id: profileRow?.id,
-      input: { ...values, resume_pdf_url: resumeUrl, photo_url: photoUrl },
+      input: {
+        ...values,
+        about_bio: values.about_bio || null,
+        resume_pdf_url: resumeUrl,
+        photo_url: photoUrl,
+        institution_logo_url: logoUrl,
+      },
     })
     setSaved(true)
   }
@@ -107,6 +117,19 @@ export function ProfileEditor() {
             {errors.education_institution && (
               <p className="mt-1 text-xs text-amber">{errors.education_institution.message}</p>
             )}
+          </div>
+          <ImageUploadField
+            label="Institution logo"
+            bucket="project-media"
+            pathPrefix="profile"
+            maxSizeMb={5}
+            currentUrl={logoUrl}
+            onUploaded={setLogoUrl}
+            onRemove={() => setLogoUrl(null)}
+          />
+          <div>
+            <Label htmlFor="about_bio">About / history (shown on the About card)</Label>
+            <Textarea id="about_bio" rows={4} {...register('about_bio')} />
           </div>
           <FileUploadField
             label="Resume PDF"

@@ -36,19 +36,19 @@ export function Hero({ profile }: { profile: ProfileData }) {
               variants={reduceMotion ? undefined : item}
               className="mono text-xs uppercase tracking-wide text-plane"
             >
-              {profile.title.toUpperCase()} · EMBEDDED SYSTEMS / IOT / AUTOMATION
+              EMBEDDED SYSTEMS · IOT · AUTOMATION
             </motion.p>
             <motion.p
               variants={reduceMotion ? undefined : item}
               className="font-display mt-4 text-xl font-medium text-graphite sm:text-2xl"
             >
-              Hi there,
+              Hi there I'm,
             </motion.p>
             <motion.h1
               variants={reduceMotion ? undefined : item}
               className="font-display mt-1 text-5xl font-bold leading-[1.05] text-ink text-balance sm:text-6xl lg:text-7xl"
             >
-              I'm {profile.name}
+              {profile.name}
             </motion.h1>
             <motion.p
               variants={reduceMotion ? undefined : item}

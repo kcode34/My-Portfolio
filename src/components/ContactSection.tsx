@@ -7,7 +7,7 @@ export function ContactSection({ links }: { links: ContactLink[] }) {
       <div className="mx-auto grid max-w-5xl gap-10 sm:grid-cols-2">
         <div>
           <p className="mono text-xs uppercase tracking-wide text-plane">
-            §05 · Get in touch
+            §06 · Get in touch
           </p>
           <h2 className="font-display mt-2 text-2xl font-semibold sm:text-3xl">
             Contact

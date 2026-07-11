@@ -3,6 +3,7 @@ import { supabase } from '../supabase'
 import type {
   ProjectMediaRow,
   ProjectRow,
+  ProjectSkillRow,
   ProjectStatRow,
   ProjectTagRow,
 } from '../../types/db'
@@ -12,9 +13,11 @@ type ProjectJoinedRow = ProjectRow & {
   project_tags: ProjectTagRow[]
   project_stats: ProjectStatRow[]
   project_media: ProjectMediaRow[]
+  project_skills: ProjectSkillRow[]
 }
 
-const PROJECT_JOIN_SELECT = '*, project_tags(tag), project_stats(*), project_media(*)'
+const PROJECT_JOIN_SELECT =
+  '*, project_tags(tag), project_stats(*), project_media(*), project_skills(skill_id, project_id)'
 
 function mapRowToCardData(row: ProjectJoinedRow): ProjectCardData {
   const stats: ProjectStat[] = (row.project_stats ?? [])
@@ -182,6 +185,29 @@ export function useReplaceProjectTagsMutation() {
       }
     },
     onSuccess: (_data, vars) => invalidateProjectQueries(queryClient, vars.projectId),
+  })
+}
+
+export function useReplaceProjectSkillsMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ projectId, skillIds }: { projectId: string; skillIds: string[] }) => {
+      const { error: deleteError } = await supabase
+        .from('project_skills')
+        .delete()
+        .eq('project_id', projectId)
+      if (deleteError) throw deleteError
+      if (skillIds.length > 0) {
+        const { error: insertError } = await supabase
+          .from('project_skills')
+          .insert(skillIds.map((skillId) => ({ project_id: projectId, skill_id: skillId })))
+        if (insertError) throw insertError
+      }
+    },
+    onSuccess: (_data, vars) => {
+      invalidateProjectQueries(queryClient, vars.projectId)
+      queryClient.invalidateQueries({ queryKey: ['skills-with-projects'] })
+    },
   })
 }
 

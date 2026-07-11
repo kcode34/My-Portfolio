@@ -5,15 +5,19 @@ import {
   useAdminProjectQuery,
   useDeleteProjectMediaMutation,
   useReorderProjectMediaMutation,
+  useReplaceProjectSkillsMutation,
   useReplaceProjectStatsMutation,
   useReplaceProjectTagsMutation,
   useSaveProjectMutation,
   useUpdateProjectMediaAltMutation,
 } from '../../lib/queries/projects'
-import type { ProjectMediaRow } from '../../types/db'
+import { useAdminSkills } from '../../lib/queries/profile'
+import type { ProjectMediaRow, SkillCategoryRow, SkillRow } from '../../types/db'
 import { Button, Checkbox, Input, Label, Textarea } from '../../components/admin/AdminUI'
 import { TagInput } from '../../components/admin/TagInput'
 import { FileUploadField } from '../../components/admin/FileUploadField'
+
+const skillCategoryOrder: SkillCategoryRow[] = ['hardware', 'software', 'tools']
 
 function slugify(value: string) {
   return value
@@ -44,6 +48,7 @@ interface ProjectFormState {
   heroMediaType: 'image' | 'video' | null
   tags: string[]
   stats: StatFieldState[]
+  skillIds: string[]
 }
 
 const emptyForm: ProjectFormState = {
@@ -61,6 +66,7 @@ const emptyForm: ProjectFormState = {
   heroMediaType: null,
   tags: [],
   stats: [],
+  skillIds: [],
 }
 
 export function ProjectEditor() {
@@ -72,6 +78,8 @@ export function ProjectEditor() {
   const saveProject = useSaveProjectMutation()
   const replaceTags = useReplaceProjectTagsMutation()
   const replaceStats = useReplaceProjectStatsMutation()
+  const replaceSkills = useReplaceProjectSkillsMutation()
+  const { data: allSkills = [] } = useAdminSkills()
 
   const [form, setForm] = useState<ProjectFormState>(emptyForm)
   const [slugTouched, setSlugTouched] = useState(false)
@@ -97,6 +105,7 @@ export function ProjectEditor() {
           .slice()
           .sort((a, b) => a.order_index - b.order_index)
           .map((stat) => ({ label: stat.label, value: stat.value, unit: stat.unit ?? '' })),
+        skillIds: (project.project_skills ?? []).map((link) => link.skill_id),
       })
       setSlugTouched(true)
     }
@@ -132,6 +141,7 @@ export function ProjectEditor() {
         .filter((stat) => stat.label && stat.value)
         .map((stat) => ({ label: stat.label, value: stat.value, unit: stat.unit || undefined })),
     })
+    await replaceSkills.mutateAsync({ projectId: savedId, skillIds: form.skillIds })
     setSaved(true)
     if (isNew) navigate(`/admin/projects/${savedId}`, { replace: true })
   }
@@ -230,6 +240,12 @@ export function ProjectEditor() {
           onChange={(actionTechStack) => setForm((prev) => ({ ...prev, actionTechStack }))}
           placeholder="Add a technology and press Enter"
         />
+        <SkillsChecklist
+          allSkills={allSkills}
+          selectedIds={form.skillIds}
+          onChange={(skillIds) => setForm((prev) => ({ ...prev, skillIds }))}
+        />
+
         <div>
           <Label htmlFor="solution">The Solution</Label>
           <Textarea
@@ -338,6 +354,62 @@ function StatsEditor({
       >
         Add stat
       </Button>
+    </div>
+  )
+}
+
+function SkillsChecklist({
+  allSkills,
+  selectedIds,
+  onChange,
+}: {
+  allSkills: SkillRow[]
+  selectedIds: string[]
+  onChange: (skillIds: string[]) => void
+}) {
+  const toggle = (skillId: string) => {
+    onChange(
+      selectedIds.includes(skillId)
+        ? selectedIds.filter((id) => id !== skillId)
+        : [...selectedIds, skillId],
+    )
+  }
+
+  if (allSkills.length === 0) {
+    return (
+      <p className="mono text-xs text-graphite">
+        No skills yet — add some in the Profile section first, then come back to link them here.
+      </p>
+    )
+  }
+
+  return (
+    <div>
+      <Label>Skills this project taught you</Label>
+      <div className="mt-1 grid gap-3 sm:grid-cols-3">
+        {skillCategoryOrder.map((category) => {
+          const skillsInCategory = allSkills.filter((skill) => skill.category === category)
+          if (skillsInCategory.length === 0) return null
+          return (
+            <div
+              key={category}
+              className="rounded-xl border border-graphite/15 bg-canvas p-3"
+            >
+              <p className="mono text-[11px] uppercase tracking-wide text-signal">{category}</p>
+              <div className="mt-2 space-y-1">
+                {skillsInCategory.map((skill) => (
+                  <Checkbox
+                    key={skill.id}
+                    label={skill.name}
+                    checked={selectedIds.includes(skill.id)}
+                    onChange={() => toggle(skill.id)}
+                  />
+                ))}
+              </div>
+            </div>
+          )
+        })}
+      </div>
     </div>
   )
 }

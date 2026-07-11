@@ -1,16 +1,18 @@
 import { Hero } from '../components/Hero'
-import { SkillsGrid } from '../components/SkillsGrid'
+import { AboutSection } from '../components/AboutSection'
+import { SkillsSection } from '../components/SkillsSection'
 import { ProjectsSection } from '../components/ProjectsSection'
 import { ExperienceTimeline } from '../components/ExperienceTimeline'
 import { AchievementsList } from '../components/AchievementsList'
 import { ContactSection } from '../components/ContactSection'
-import { useProfileData } from '../lib/queries/profile'
+import { useProfileData, useSkillsWithProjects } from '../lib/queries/profile'
 import { useProjectsQuery } from '../lib/queries/projects'
 import { useExperienceQuery } from '../lib/queries/experience'
 import { useAchievementsQuery } from '../lib/queries/achievements'
 
 export function Home() {
   const { data: profile, isLoading: profileLoading } = useProfileData()
+  const { data: skillsWithProjects = [] } = useSkillsWithProjects()
   const { data: projects = [] } = useProjectsQuery()
   const { data: experience = [] } = useExperienceQuery()
   const { data: achievements = [] } = useAchievementsQuery()
@@ -40,13 +42,13 @@ export function Home() {
   return (
     <>
       <Hero profile={profile} />
-      <SkillsGrid
-        skills={profile.skills}
-        education={{
-          institution: profile.educationInstitution,
-          degree: profile.educationDegree,
-        }}
+      <AboutSection
+        degree={profile.educationDegree}
+        institution={profile.educationInstitution}
+        institutionLogoUrl={profile.institutionLogoUrl}
+        aboutBio={profile.aboutBio}
       />
+      <SkillsSection skills={skillsWithProjects} />
       {projects.length > 0 && <ProjectsSection projects={projects} />}
       {experience.length > 0 && <ExperienceTimeline entries={experience} />}
       {achievements.length > 0 && <AchievementsList achievements={achievements} />}
