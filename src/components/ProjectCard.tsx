@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import type { ProjectCardData } from '../types/project'
 import { AnimatedStatValue } from './AnimatedStatValue'
+import { projectCategoryColors, projectCategoryLabels } from '../lib/projectCategory'
 
 const MotionLink = motion(Link)
 
@@ -66,6 +67,11 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
         )}
         <span className="mono absolute left-3 top-3 rounded border border-graphite/20 bg-canvas/90 px-1.5 py-0.5 text-[11px] text-graphite">
           §{indexLabel}
+        </span>
+        <span
+          className={`mono absolute right-3 top-3 rounded border bg-canvas/90 px-1.5 py-0.5 text-[11px] uppercase tracking-wide ${projectCategoryColors[project.category].border} ${projectCategoryColors[project.category].text}`}
+        >
+          {projectCategoryLabels[project.category]}
         </span>
       </div>
 

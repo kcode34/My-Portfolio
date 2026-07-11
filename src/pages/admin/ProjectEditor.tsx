@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import {
   useAddProjectMediaMutation,
   useAdminProjectQuery,
@@ -12,10 +12,14 @@ import {
   useUpdateProjectMediaAltMutation,
 } from '../../lib/queries/projects'
 import { useAdminSkills } from '../../lib/queries/profile'
-import type { ProjectMediaRow, SkillCategoryRow, SkillRow } from '../../types/db'
-import { Button, Checkbox, Input, Label, Textarea } from '../../components/admin/AdminUI'
+import type { ProjectCategoryRow, ProjectMediaRow, SkillCategoryRow, SkillRow } from '../../types/db'
+import { Button, Checkbox, Input, Label, Select, Textarea } from '../../components/admin/AdminUI'
 import { TagInput } from '../../components/admin/TagInput'
 import { FileUploadField } from '../../components/admin/FileUploadField'
+import {
+  projectCategories,
+  projectCategoryLabels,
+} from '../../lib/projectCategory'
 
 const skillCategoryOrder: SkillCategoryRow[] = ['hardware', 'software', 'tools']
 
@@ -36,6 +40,7 @@ interface StatFieldState {
 interface ProjectFormState {
   slug: string
   title: string
+  category: ProjectCategoryRow
   summary: string
   problem: string
   action: string
@@ -54,6 +59,7 @@ interface ProjectFormState {
 const emptyForm: ProjectFormState = {
   slug: '',
   title: '',
+  category: 'hybrid',
   summary: '',
   problem: '',
   action: '',
@@ -73,6 +79,7 @@ export function ProjectEditor() {
   const { id } = useParams<{ id: string }>()
   const isNew = !id || id === 'new'
   const navigate = useNavigate()
+  const location = useLocation()
   const { data: project, isLoading } = useAdminProjectQuery(isNew ? undefined : id)
 
   const saveProject = useSaveProjectMutation()
@@ -81,7 +88,10 @@ export function ProjectEditor() {
   const replaceSkills = useReplaceProjectSkillsMutation()
   const { data: allSkills = [] } = useAdminSkills()
 
-  const [form, setForm] = useState<ProjectFormState>(emptyForm)
+  const presetCategory = (location.state as { category?: ProjectCategoryRow } | null)?.category
+  const [form, setForm] = useState<ProjectFormState>(
+    presetCategory ? { ...emptyForm, category: presetCategory } : emptyForm,
+  )
   const [slugTouched, setSlugTouched] = useState(false)
   const [saved, setSaved] = useState(false)
 
@@ -90,6 +100,7 @@ export function ProjectEditor() {
       setForm({
         slug: project.slug,
         title: project.title,
+        category: project.category,
         summary: project.summary,
         problem: project.problem,
         action: project.action,
@@ -121,6 +132,7 @@ export function ProjectEditor() {
       input: {
         slug: form.slug,
         title: form.title,
+        category: form.category,
         summary: form.summary,
         hero_media_url: form.heroMediaUrl,
         hero_media_type: form.heroMediaType,
@@ -168,6 +180,23 @@ export function ProjectEditor() {
               }))
             }}
           />
+        </div>
+        <div>
+          <Label htmlFor="category">Category</Label>
+          <Select
+            id="category"
+            value={form.category}
+            onChange={(event) =>
+              setForm((prev) => ({ ...prev, category: event.target.value as ProjectCategoryRow }))
+            }
+            className="w-48"
+          >
+            {projectCategories.map((category) => (
+              <option key={category} value={category}>
+                {projectCategoryLabels[category]}
+              </option>
+            ))}
+          </Select>
         </div>
         <div>
           <Label htmlFor="slug">Slug</Label>

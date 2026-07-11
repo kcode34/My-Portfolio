@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../supabase'
 import type {
+  ProjectCategoryRow,
   ProjectMediaRow,
   ProjectRow,
   ProjectSkillRow,
@@ -28,6 +29,7 @@ function mapRowToCardData(row: ProjectJoinedRow): ProjectCardData {
   return {
     slug: row.slug,
     title: row.title,
+    category: row.category,
     summary: row.summary,
     tags: (row.project_tags ?? []).map((tag) => tag.tag),
     heroImageUrl: row.hero_media_url ?? undefined,
@@ -124,6 +126,7 @@ function invalidateProjectQueries(
 export interface ProjectFormInput {
   slug: string
   title: string
+  category: ProjectCategoryRow
   summary: string
   hero_media_url: string | null
   hero_media_type: 'image' | 'video' | null

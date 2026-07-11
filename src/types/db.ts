@@ -33,10 +33,13 @@ export interface ContactLinkRow {
   created_at: string
 }
 
+export type ProjectCategoryRow = 'hardware' | 'software' | 'hybrid'
+
 export interface ProjectRow {
   id: string
   slug: string
   title: string
+  category: ProjectCategoryRow
   summary: string
   hero_media_url: string | null
   hero_media_type: 'image' | 'video' | null

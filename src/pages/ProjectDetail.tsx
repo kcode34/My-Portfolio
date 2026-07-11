@@ -4,6 +4,7 @@ import { useProjectBySlugQuery } from '../lib/queries/projects'
 import { SectionHeader } from '../components/SectionHeader'
 import { ProjectMediaGallery } from '../components/ProjectMediaGallery'
 import { AnimatedStatValue } from '../components/AnimatedStatValue'
+import { projectCategoryColors, projectCategoryLabels } from '../lib/projectCategory'
 
 function setMetaTag(attr: 'name' | 'property', key: string, content: string) {
   let tag = document.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`)
@@ -85,9 +86,16 @@ export function ProjectDetail() {
             <p className="mono text-xs uppercase tracking-wide text-plane">
               {project.tags.join(' · ')}
             </p>
-            <h1 className="font-display mt-2 text-3xl font-semibold text-ink sm:text-4xl">
-              {project.title}
-            </h1>
+            <div className="mt-2 flex flex-wrap items-center gap-3">
+              <h1 className="font-display text-3xl font-semibold text-ink sm:text-4xl">
+                {project.title}
+              </h1>
+              <span
+                className={`mono rounded border px-2 py-0.5 text-[11px] uppercase tracking-wide ${projectCategoryColors[project.category].border} ${projectCategoryColors[project.category].text}`}
+              >
+                {projectCategoryLabels[project.category]}
+              </span>
+            </div>
             <p className="mt-3 text-graphite">{project.summary}</p>
             {project.awardTitle && (
               <div className="mono mt-3 inline-flex items-center gap-1.5 rounded border border-amber/40 bg-amber/10 px-2 py-1 text-[11px] text-amber">

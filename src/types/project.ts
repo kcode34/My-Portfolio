@@ -1,3 +1,5 @@
+export type ProjectCategory = 'hardware' | 'software' | 'hybrid'
+
 export interface ProjectStat {
   label: string
   value: string
@@ -7,6 +9,7 @@ export interface ProjectStat {
 export interface ProjectCardData {
   slug: string
   title: string
+  category: ProjectCategory
   summary: string
   tags: string[]
   heroImageUrl?: string
