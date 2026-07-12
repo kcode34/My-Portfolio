@@ -1,59 +1,47 @@
-# Judah Cagasan — Portfolio
+# My Portfolio
 
-Portfolio site for Judah Cagasan, a BS Computer Engineering graduate
-(Southern Leyte State University) focused on embedded systems, IoT, and
-automation. Built around an "Engineering Workbench" visual identity —
-blueprint/CAD grid motifs, a PCB-trace hover signature, and
-precision-instrument stat readouts.
+This is my personal portfolio site. I built it to show off the embedded
+systems, IoT, and automation projects I've worked on as a fresh Computer
+Engineering grad from Southern Leyte State University, and to have a place
+online that's actually mine instead of a template.
 
-## Stack
+It's a React site backed by Supabase, with a full admin panel behind the
+scenes so I can add projects, update my work experience, and manage
+everything myself after the fact without touching code.
 
-- [Vite](https://vite.dev/) + React + TypeScript
-- [Tailwind CSS v4](https://tailwindcss.com/) + [Framer Motion](https://motion.dev/)
-- [Supabase](https://supabase.com/) (Postgres, Auth, Storage)
-- [TanStack Query](https://tanstack.com/query) for data fetching/caching
-- React Hook Form + Zod for form validation
+## What it's built with
 
-## Structure
+- React + Vite + TypeScript for the frontend
+- Tailwind for styling, Framer Motion for the little animations
+- Supabase for the database, login, and file storage (photos/videos)
+- Deployed on Vercel
 
-- `src/pages/` — public pages (Home, ProjectDetail, 404) and the admin CMS
-  (`src/pages/admin/`), gated behind Supabase Auth
-- `src/components/` — shared UI (hero, sections, project gallery, motion
-  primitives)
-- `src/lib/queries/` — TanStack Query hooks per entity, public
-  (published-only) and admin (all rows) variants
-- `src/types/` — snake_case DB row types (`db.ts`) and camelCase app-level
-  types used by components
-- `supabase/migrations/` — SQL migrations, run manually in the Supabase SQL
-  editor (see below)
-
-## Local development
+## Running it on my machine
 
 ```bash
 npm install
-npm run dev      # http://localhost:5173
-npm run build    # type-check + production build
+npm run dev
 ```
 
-Requires a `.env` file (gitignored) with:
+That starts it at `http://localhost:5173`. It needs a `.env` file with my
+own Supabase project keys and a Web3Forms key (for the contact form) — see
+`.env.example` for the exact variable names.
 
-```
-VITE_SUPABASE_URL=
-VITE_SUPABASE_ANON_KEY=
-VITE_WEB3FORMS_ACCESS_KEY=
-```
+## How it's organized
 
-## Database
+- `src/pages/` — the actual pages: home, a project's detail page, and the
+  admin panel (`src/pages/admin/`), which is locked behind login
+- `src/components/` — the reusable pieces: the hero, each homepage section,
+  the project photo/video gallery, animation wrappers
+- `src/lib/queries/` — everything that talks to Supabase, split by what
+  it's fetching (projects, experience, profile, etc.)
+- `supabase/migrations/` — every database change I've made, in order
 
-Content (profile, projects, experience, achievements, skills, contact
-messages) lives in Supabase and is shared between local dev and production
-— there's no separate "prod" database. Migrations in
-`supabase/migrations/` must be run manually in the Supabase SQL editor, in
-order, before the corresponding app features will work.
+## Notes to future me
 
-## Deployment
-
-Deployed on [Vercel](https://vercel.com/). `vercel.json` adds a rewrite so
-client-side routes (e.g. `/projects/:slug`, `/admin`) resolve correctly on
-direct load/refresh. Environment variables above must be set in the Vercel
-project settings, since `.env` is not committed.
+- The database is shared between local dev and the live site — there's no
+  separate "test" database, so I'm always looking at real data.
+- Whenever I add a migration file, I still have to go run it by hand in the
+  Supabase SQL editor — it doesn't happen automatically.
+- `vercel.json` makes sure refreshing a page like `/projects/some-project`
+  actually works instead of 404ing, since this is a single-page app.
