@@ -108,9 +108,14 @@ export function useAdminSkills() {
 export function useCreateSkillMutation() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async (input: { category: SkillCategoryRow; name: string; order_index: number }) => {
-      const { error } = await supabase.from('skills').insert(input)
+    mutationFn: async (input: {
+      category: SkillCategoryRow
+      name: string
+      order_index: number
+    }): Promise<string> => {
+      const { data, error } = await supabase.from('skills').insert(input).select('id').single()
       if (error) throw error
+      return (data as { id: string }).id
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-skills'] })

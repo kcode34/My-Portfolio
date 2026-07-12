@@ -4,21 +4,33 @@ import type {
   ProjectCategoryRow,
   ProjectMediaRow,
   ProjectRow,
+  ProjectSectionMediaRow,
+  ProjectSectionRow,
   ProjectSkillRow,
   ProjectStatRow,
   ProjectTagRow,
 } from '../../types/db'
-import type { ProjectCardData, ProjectDetailData, ProjectStat } from '../../types/project'
+import type {
+  ProjectCardData,
+  ProjectDetailData,
+  ProjectSection,
+  ProjectStat,
+} from '../../types/project'
+
+type ProjectSectionJoinedRow = ProjectSectionRow & {
+  project_section_media: ProjectSectionMediaRow[]
+}
 
 type ProjectJoinedRow = ProjectRow & {
   project_tags: ProjectTagRow[]
   project_stats: ProjectStatRow[]
   project_media: ProjectMediaRow[]
   project_skills: ProjectSkillRow[]
+  project_sections: ProjectSectionJoinedRow[]
 }
 
 const PROJECT_JOIN_SELECT =
-  '*, project_tags(tag), project_stats(*), project_media(*), project_skills(skill_id, project_id)'
+  '*, project_tags(tag), project_stats(*), project_media(*), project_skills(skill_id, project_id), project_sections(*, project_section_media(*))'
 
 function mapRowToCardData(row: ProjectJoinedRow): ProjectCardData {
   const stats: ProjectStat[] = (row.project_stats ?? [])
@@ -41,6 +53,19 @@ function mapRowToCardData(row: ProjectJoinedRow): ProjectCardData {
 }
 
 function mapRowToDetailData(row: ProjectJoinedRow): ProjectDetailData {
+  const sections: ProjectSection[] = (row.project_sections ?? [])
+    .slice()
+    .sort((a, b) => a.order_index - b.order_index)
+    .map((section) => ({
+      id: section.id,
+      label: section.label,
+      body: section.body,
+      media: (section.project_section_media ?? [])
+        .slice()
+        .sort((a, b) => a.order_index - b.order_index)
+        .map((media) => ({ url: media.media_url, type: media.media_type, alt: media.alt_text })),
+    }))
+
   return {
     ...mapRowToCardData(row),
     problem: row.problem,
@@ -52,6 +77,7 @@ function mapRowToDetailData(row: ProjectJoinedRow): ProjectDetailData {
       .slice()
       .sort((a, b) => a.order_index - b.order_index)
       .map((media) => ({ url: media.media_url, type: media.media_type, alt: media.alt_text })),
+    sections,
   }
 }
 
@@ -304,6 +330,144 @@ export function useReorderProjectMediaMutation() {
       await Promise.all(
         items.map((item) =>
           supabase.from('project_media').update({ order_index: item.order_index }).eq('id', item.id),
+        ),
+      )
+      return projectId
+    },
+    onSuccess: (_data, vars) => invalidateProjectQueries(queryClient, vars.projectId),
+  })
+}
+
+export function useAddProjectSectionMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (input: { projectId: string; label: string; orderIndex: number }) => {
+      const { error } = await supabase.from('project_sections').insert({
+        project_id: input.projectId,
+        label: input.label,
+        order_index: input.orderIndex,
+      })
+      if (error) throw error
+    },
+    onSuccess: (_data, vars) => invalidateProjectQueries(queryClient, vars.projectId),
+  })
+}
+
+export function useUpdateProjectSectionMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({
+      id,
+      patch,
+    }: {
+      id: string
+      projectId: string
+      patch: { label?: string; body?: string }
+    }) => {
+      const { error } = await supabase.from('project_sections').update(patch).eq('id', id)
+      if (error) throw error
+    },
+    onSuccess: (_data, vars) => invalidateProjectQueries(queryClient, vars.projectId),
+  })
+}
+
+export function useDeleteProjectSectionMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ id }: { id: string; projectId: string }) => {
+      const { error } = await supabase.from('project_sections').delete().eq('id', id)
+      if (error) throw error
+    },
+    onSuccess: (_data, vars) => invalidateProjectQueries(queryClient, vars.projectId),
+  })
+}
+
+export function useReorderProjectSectionsMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({
+      projectId,
+      items,
+    }: {
+      projectId: string
+      items: { id: string; order_index: number }[]
+    }) => {
+      await Promise.all(
+        items.map((item) =>
+          supabase.from('project_sections').update({ order_index: item.order_index }).eq('id', item.id),
+        ),
+      )
+      return projectId
+    },
+    onSuccess: (_data, vars) => invalidateProjectQueries(queryClient, vars.projectId),
+  })
+}
+
+export function useAddProjectSectionMediaMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (input: {
+      projectId: string
+      sectionId: string
+      mediaUrl: string
+      mediaType: 'image' | 'video'
+      altText: string
+      orderIndex: number
+    }) => {
+      const { error } = await supabase.from('project_section_media').insert({
+        section_id: input.sectionId,
+        media_url: input.mediaUrl,
+        media_type: input.mediaType,
+        alt_text: input.altText,
+        order_index: input.orderIndex,
+      })
+      if (error) throw error
+    },
+    onSuccess: (_data, vars) => invalidateProjectQueries(queryClient, vars.projectId),
+  })
+}
+
+export function useUpdateProjectSectionMediaAltMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ id, altText }: { id: string; projectId: string; altText: string }) => {
+      const { error } = await supabase
+        .from('project_section_media')
+        .update({ alt_text: altText })
+        .eq('id', id)
+      if (error) throw error
+    },
+    onSuccess: (_data, vars) => invalidateProjectQueries(queryClient, vars.projectId),
+  })
+}
+
+export function useDeleteProjectSectionMediaMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ id }: { id: string; projectId: string }) => {
+      const { error } = await supabase.from('project_section_media').delete().eq('id', id)
+      if (error) throw error
+    },
+    onSuccess: (_data, vars) => invalidateProjectQueries(queryClient, vars.projectId),
+  })
+}
+
+export function useReorderProjectSectionMediaMutation() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({
+      projectId,
+      items,
+    }: {
+      projectId: string
+      items: { id: string; order_index: number }[]
+    }) => {
+      await Promise.all(
+        items.map((item) =>
+          supabase
+            .from('project_section_media')
+            .update({ order_index: item.order_index })
+            .eq('id', item.id),
         ),
       )
       return projectId

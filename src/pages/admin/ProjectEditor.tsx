@@ -2,17 +2,32 @@ import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import {
   useAddProjectMediaMutation,
+  useAddProjectSectionMediaMutation,
+  useAddProjectSectionMutation,
   useAdminProjectQuery,
   useDeleteProjectMediaMutation,
+  useDeleteProjectSectionMediaMutation,
+  useDeleteProjectSectionMutation,
   useReorderProjectMediaMutation,
+  useReorderProjectSectionMediaMutation,
+  useReorderProjectSectionsMutation,
   useReplaceProjectSkillsMutation,
   useReplaceProjectStatsMutation,
   useReplaceProjectTagsMutation,
   useSaveProjectMutation,
   useUpdateProjectMediaAltMutation,
+  useUpdateProjectSectionMediaAltMutation,
+  useUpdateProjectSectionMutation,
 } from '../../lib/queries/projects'
 import { useAdminSkills } from '../../lib/queries/profile'
-import type { ProjectCategoryRow, ProjectMediaRow, SkillCategoryRow, SkillRow } from '../../types/db'
+import type {
+  ProjectCategoryRow,
+  ProjectMediaRow,
+  ProjectSectionMediaRow,
+  ProjectSectionRow,
+  SkillCategoryRow,
+  SkillRow,
+} from '../../types/db'
 import { Button, Checkbox, Input, Label, Select, Textarea } from '../../components/admin/AdminUI'
 import { TagInput } from '../../components/admin/TagInput'
 import { FileUploadField } from '../../components/admin/FileUploadField'
@@ -329,6 +344,10 @@ export function ProjectEditor() {
       {!isNew && id && (
         <GalleryEditor projectId={id} media={project?.project_media ?? []} />
       )}
+
+      {!isNew && id && (
+        <SectionsEditor projectId={id} sections={project?.project_sections ?? []} />
+      )}
     </div>
   )
 }
@@ -554,5 +573,258 @@ function GalleryEditor({ projectId, media }: { projectId: string; media: Project
         />
       </div>
     </section>
+  )
+}
+
+type SectionWithMedia = ProjectSectionRow & { project_section_media: ProjectSectionMediaRow[] }
+
+function SectionsEditor({
+  projectId,
+  sections,
+}: {
+  projectId: string
+  sections: SectionWithMedia[]
+}) {
+  const addSection = useAddProjectSectionMutation()
+  const reorderSections = useReorderProjectSectionsMutation()
+  const sorted = sections.slice().sort((a, b) => a.order_index - b.order_index)
+
+  const move = (index: number, direction: -1 | 1) => {
+    const targetIndex = index + direction
+    if (targetIndex < 0 || targetIndex >= sorted.length) return
+    const reordered = sorted.slice()
+    const [item] = reordered.splice(index, 1)
+    reordered.splice(targetIndex, 0, item)
+    reorderSections.mutate({
+      projectId,
+      items: reordered.map((entry, i) => ({ id: entry.id, order_index: i })),
+    })
+  }
+
+  return (
+    <section className="mt-10 max-w-2xl">
+      <p className="mono text-xs uppercase tracking-wide text-plane">§Sections</p>
+      <h2 className="font-display mt-1 text-xl font-semibold text-ink">Custom sections</h2>
+      <p className="mt-1 text-xs text-graphite">
+        Appended after Solution. Give each one a label, and optionally text, media, or both.
+      </p>
+
+      <div className="mt-4 space-y-4">
+        {sorted.map((section, index) => (
+          <SectionEditorCard
+            key={section.id}
+            projectId={projectId}
+            section={section}
+            onMoveUp={() => move(index, -1)}
+            onMoveDown={() => move(index, 1)}
+            canMoveUp={index > 0}
+            canMoveDown={index < sorted.length - 1}
+          />
+        ))}
+      </div>
+
+      <Button
+        type="button"
+        variant="secondary"
+        className="mt-4"
+        onClick={() =>
+          addSection.mutate({ projectId, label: 'New section', orderIndex: sorted.length })
+        }
+      >
+        Add section
+      </Button>
+    </section>
+  )
+}
+
+function SectionEditorCard({
+  projectId,
+  section,
+  onMoveUp,
+  onMoveDown,
+  canMoveUp,
+  canMoveDown,
+}: {
+  projectId: string
+  section: SectionWithMedia
+  onMoveUp: () => void
+  onMoveDown: () => void
+  canMoveUp: boolean
+  canMoveDown: boolean
+}) {
+  const updateSection = useUpdateProjectSectionMutation()
+  const deleteSection = useDeleteProjectSectionMutation()
+  const addMedia = useAddProjectSectionMediaMutation()
+  const deleteMedia = useDeleteProjectSectionMediaMutation()
+  const reorderMedia = useReorderProjectSectionMediaMutation()
+  const updateAlt = useUpdateProjectSectionMediaAltMutation()
+
+  const media = (section.project_section_media ?? [])
+    .slice()
+    .sort((a, b) => a.order_index - b.order_index)
+
+  const moveMedia = (index: number, direction: -1 | 1) => {
+    const targetIndex = index + direction
+    if (targetIndex < 0 || targetIndex >= media.length) return
+    const reordered = media.slice()
+    const [item] = reordered.splice(index, 1)
+    reordered.splice(targetIndex, 0, item)
+    reorderMedia.mutate({
+      projectId,
+      items: reordered.map((entry, i) => ({ id: entry.id, order_index: i })),
+    })
+  }
+
+  return (
+    <div className="rounded-xl border border-graphite/15 bg-canvas p-4">
+      <div className="flex items-start gap-3">
+        <div className="flex-1">
+          <Label htmlFor={`section-label-${section.id}`}>Label</Label>
+          <Input
+            id={`section-label-${section.id}`}
+            defaultValue={section.label}
+            onBlur={(event) => {
+              const label = event.target.value
+              if (label !== section.label) {
+                updateSection.mutate({ id: section.id, projectId, patch: { label } })
+              }
+            }}
+          />
+        </div>
+        <div className="mono mt-6 flex items-center gap-2 text-xs">
+          <button
+            type="button"
+            onClick={onMoveUp}
+            disabled={!canMoveUp}
+            className="text-graphite hover:text-ink disabled:opacity-30"
+            aria-label="Move section up"
+          >
+            ↑
+          </button>
+          <button
+            type="button"
+            onClick={onMoveDown}
+            disabled={!canMoveDown}
+            className="text-graphite hover:text-ink disabled:opacity-30"
+            aria-label="Move section down"
+          >
+            ↓
+          </button>
+          <button
+            type="button"
+            onClick={() => deleteSection.mutate({ id: section.id, projectId })}
+            className="text-graphite hover:text-amber"
+          >
+            Delete
+          </button>
+        </div>
+      </div>
+
+      <div className="mt-3">
+        <Label htmlFor={`section-body-${section.id}`}>Text (optional)</Label>
+        <Textarea
+          id={`section-body-${section.id}`}
+          rows={3}
+          defaultValue={section.body}
+          onBlur={(event) => {
+            const body = event.target.value
+            if (body !== section.body) {
+              updateSection.mutate({ id: section.id, projectId, patch: { body } })
+            }
+          }}
+        />
+      </div>
+
+      <div className="mt-3">
+        <Label>Media (optional)</Label>
+        <div className="mt-1 space-y-2">
+          {media.map((item, index) => (
+            <div
+              key={item.id}
+              className="flex flex-wrap items-center gap-3 rounded-lg border border-graphite/15 bg-white/40 p-2"
+            >
+              {item.media_type === 'image' ? (
+                <img
+                  src={item.media_url}
+                  alt={item.alt_text}
+                  className="h-12 w-12 rounded border border-graphite/20 object-cover"
+                />
+              ) : (
+                <span className="mono text-xs text-graphite">video</span>
+              )}
+              <Input
+                defaultValue={item.alt_text}
+                placeholder="Alt text"
+                className="flex-1"
+                onBlur={(event) =>
+                  updateAlt.mutate({ id: item.id, projectId, altText: event.target.value })
+                }
+              />
+              <div className="mono flex items-center gap-2 text-xs">
+                <button
+                  type="button"
+                  onClick={() => moveMedia(index, -1)}
+                  className="text-graphite hover:text-ink"
+                  aria-label="Move media up"
+                >
+                  ↑
+                </button>
+                <button
+                  type="button"
+                  onClick={() => moveMedia(index, 1)}
+                  className="text-graphite hover:text-ink"
+                  aria-label="Move media down"
+                >
+                  ↓
+                </button>
+                <button
+                  type="button"
+                  onClick={() => deleteMedia.mutate({ id: item.id, projectId })}
+                  className="text-graphite hover:text-amber"
+                >
+                  Delete
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="mt-2 grid gap-2 sm:grid-cols-2">
+          <FileUploadField
+            label="Add image"
+            bucket="project-media"
+            pathPrefix="sections"
+            accept="image/*"
+            maxSizeMb={5}
+            onUploaded={(url) =>
+              addMedia.mutate({
+                projectId,
+                sectionId: section.id,
+                mediaUrl: url,
+                mediaType: 'image',
+                altText: '',
+                orderIndex: media.length,
+              })
+            }
+          />
+          <FileUploadField
+            label="Add video"
+            bucket="project-media"
+            pathPrefix="sections"
+            accept="video/*"
+            maxSizeMb={50}
+            onUploaded={(url) =>
+              addMedia.mutate({
+                projectId,
+                sectionId: section.id,
+                mediaUrl: url,
+                mediaType: 'video',
+                altText: '',
+                orderIndex: media.length,
+              })
+            }
+          />
+        </div>
+      </div>
+    </div>
   )
 }
