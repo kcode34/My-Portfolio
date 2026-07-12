@@ -2,48 +2,67 @@ import { useState } from 'react'
 import {
   useAdminExperienceQuery,
   useDeleteExperienceMutation,
+  useReplaceExperienceSkillsMutation,
   useSaveExperienceMutation,
 } from '../../lib/queries/experience'
-import type { ExperienceRow } from '../../types/db'
-import { Button, Checkbox, Input, Label, Textarea } from '../../components/admin/AdminUI'
+import type { ExperienceJoinedRow } from '../../lib/queries/experience'
+import { useAdminSkills, useCreateSkillMutation } from '../../lib/queries/profile'
+import type { SkillCategoryRow, SkillRow } from '../../types/db'
+import { Button, Checkbox, Input, Label, Select, Textarea } from '../../components/admin/AdminUI'
 import { TagInput } from '../../components/admin/TagInput'
+import { ImageUploadField } from '../../components/admin/ImageUploadField'
+
+const skillCategoryOrder: SkillCategoryRow[] = ['hardware', 'software', 'tools']
 
 interface FormState {
   organization: string
   role: string
+  location: string
+  logo_url: string | null
   start_date: string
   end_date: string
   responsibilities: string[]
   key_outcomes: string
   is_pending: boolean
+  skillIds: string[]
 }
 
 const emptyForm: FormState = {
   organization: '',
   role: '',
+  location: '',
+  logo_url: null,
   start_date: '',
   end_date: '',
   responsibilities: [],
   key_outcomes: '',
   is_pending: false,
+  skillIds: [],
 }
 
-function rowToForm(row: ExperienceRow): FormState {
+function rowToForm(row: ExperienceJoinedRow): FormState {
   return {
     organization: row.organization,
     role: row.role,
+    location: row.location ?? '',
+    logo_url: row.logo_url,
     start_date: row.start_date ?? '',
     end_date: row.end_date ?? '',
     responsibilities: row.responsibilities ?? [],
     key_outcomes: row.key_outcomes,
     is_pending: row.is_pending,
+    skillIds: (row.experience_skills ?? [])
+      .map((link) => link.skill?.id)
+      .filter((id): id is string => Boolean(id)),
   }
 }
 
 export function ExperienceManager() {
   const { data: entries = [], isLoading } = useAdminExperienceQuery()
+  const { data: allSkills = [] } = useAdminSkills()
   const saveEntry = useSaveExperienceMutation()
   const deleteEntry = useDeleteExperienceMutation()
+  const replaceSkills = useReplaceExperienceSkillsMutation()
   const [editingId, setEditingId] = useState<string | 'new' | null>(null)
   const [form, setForm] = useState<FormState>(emptyForm)
 
@@ -52,17 +71,19 @@ export function ExperienceManager() {
     setEditingId('new')
   }
 
-  const startEdit = (row: ExperienceRow) => {
+  const startEdit = (row: ExperienceJoinedRow) => {
     setForm(rowToForm(row))
     setEditingId(row.id)
   }
 
   const handleSave = async () => {
-    await saveEntry.mutateAsync({
+    const savedId = await saveEntry.mutateAsync({
       id: editingId === 'new' ? undefined : (editingId ?? undefined),
       input: {
         organization: form.organization,
         role: form.role,
+        location: form.location,
+        logo_url: form.logo_url,
         start_date: form.start_date || null,
         end_date: form.end_date || null,
         responsibilities: form.responsibilities,
@@ -71,6 +92,7 @@ export function ExperienceManager() {
         order_index: entries.length,
       },
     })
+    await replaceSkills.mutateAsync({ experienceId: savedId, skillIds: form.skillIds })
     setEditingId(null)
   }
 
@@ -146,6 +168,24 @@ export function ExperienceManager() {
               onChange={(event) => setForm((prev) => ({ ...prev, role: event.target.value }))}
             />
           </div>
+          <div>
+            <Label htmlFor="location">Location</Label>
+            <Input
+              id="location"
+              placeholder="e.g. Maasin City, Southern Leyte"
+              value={form.location}
+              onChange={(event) => setForm((prev) => ({ ...prev, location: event.target.value }))}
+            />
+          </div>
+          <ImageUploadField
+            label="Organization logo"
+            bucket="project-media"
+            pathPrefix="experience"
+            maxSizeMb={5}
+            currentUrl={form.logo_url}
+            onUploaded={(url) => setForm((prev) => ({ ...prev, logo_url: url }))}
+            onRemove={() => setForm((prev) => ({ ...prev, logo_url: null }))}
+          />
           <div className="grid grid-cols-2 gap-3">
             <div>
               <Label htmlFor="start-date">Start date</Label>
@@ -181,6 +221,11 @@ export function ExperienceManager() {
               onChange={(event) => setForm((prev) => ({ ...prev, key_outcomes: event.target.value }))}
             />
           </div>
+          <ExperienceSkillsPicker
+            allSkills={allSkills}
+            selectedIds={form.skillIds}
+            onChange={(skillIds) => setForm((prev) => ({ ...prev, skillIds }))}
+          />
           <Checkbox
             label="Details pending"
             checked={form.is_pending}
@@ -196,6 +241,104 @@ export function ExperienceManager() {
           </div>
         </div>
       )}
+    </div>
+  )
+}
+
+function ExperienceSkillsPicker({
+  allSkills,
+  selectedIds,
+  onChange,
+}: {
+  allSkills: SkillRow[]
+  selectedIds: string[]
+  onChange: (skillIds: string[]) => void
+}) {
+  const createSkill = useCreateSkillMutation()
+  const [newSkillName, setNewSkillName] = useState('')
+  const [newSkillCategory, setNewSkillCategory] = useState<SkillCategoryRow>('software')
+
+  const toggle = (skillId: string) => {
+    onChange(
+      selectedIds.includes(skillId)
+        ? selectedIds.filter((id) => id !== skillId)
+        : [...selectedIds, skillId],
+    )
+  }
+
+  const handleAddSkill = async () => {
+    const name = newSkillName.trim()
+    if (!name) return
+    const existing = allSkills.find((skill) => skill.name.toLowerCase() === name.toLowerCase())
+    if (existing) {
+      if (!selectedIds.includes(existing.id)) onChange([...selectedIds, existing.id])
+      setNewSkillName('')
+      return
+    }
+    const newId = await createSkill.mutateAsync({
+      category: newSkillCategory,
+      name,
+      order_index: allSkills.length,
+    })
+    onChange([...selectedIds, newId])
+    setNewSkillName('')
+  }
+
+  return (
+    <div>
+      <Label>Technologies learned here</Label>
+      {allSkills.length > 0 && (
+        <div className="mt-1 grid gap-3 sm:grid-cols-3">
+          {skillCategoryOrder.map((category) => {
+            const skillsInCategory = allSkills.filter((skill) => skill.category === category)
+            if (skillsInCategory.length === 0) return null
+            return (
+              <div key={category} className="rounded-xl border border-graphite/15 bg-canvas p-3">
+                <p className="mono text-[11px] uppercase tracking-wide text-signal">{category}</p>
+                <div className="mt-2 space-y-1">
+                  {skillsInCategory.map((skill) => (
+                    <Checkbox
+                      key={skill.id}
+                      label={skill.name}
+                      checked={selectedIds.includes(skill.id)}
+                      onChange={() => toggle(skill.id)}
+                    />
+                  ))}
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      )}
+      <div className="mt-2 flex flex-wrap items-end gap-2">
+        <div>
+          <Label htmlFor="new-skill-category">New skill category</Label>
+          <Select
+            id="new-skill-category"
+            value={newSkillCategory}
+            onChange={(event) => setNewSkillCategory(event.target.value as SkillCategoryRow)}
+            className="w-36"
+          >
+            {skillCategoryOrder.map((category) => (
+              <option key={category} value={category}>
+                {category}
+              </option>
+            ))}
+          </Select>
+        </div>
+        <Input
+          placeholder="Add a skill not listed above"
+          value={newSkillName}
+          onChange={(event) => setNewSkillName(event.target.value)}
+          className="flex-1"
+        />
+        <Button type="button" variant="secondary" onClick={handleAddSkill}>
+          Add
+        </Button>
+      </div>
+      <p className="mono mt-1 text-[11px] text-graphite">
+        New skills are added to the Skills section automatically.
+      </p>
     </div>
   )
 }

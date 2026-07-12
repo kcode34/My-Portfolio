@@ -76,6 +76,24 @@ export interface ProjectMediaRow {
   order_index: number
 }
 
+export interface ProjectSectionRow {
+  id: string
+  project_id: string
+  label: string
+  body: string
+  order_index: number
+  created_at: string
+}
+
+export interface ProjectSectionMediaRow {
+  id: string
+  section_id: string
+  media_url: string
+  media_type: 'image' | 'video'
+  alt_text: string
+  order_index: number
+}
+
 export interface ProjectStatRow {
   id: string
   project_id: string
@@ -89,6 +107,8 @@ export interface ExperienceRow {
   id: string
   organization: string
   role: string
+  location: string
+  logo_url: string | null
   start_date: string | null
   end_date: string | null
   responsibilities: string[]
@@ -96,6 +116,11 @@ export interface ExperienceRow {
   is_pending: boolean
   order_index: number
   created_at: string
+}
+
+export interface ExperienceSkillRow {
+  experience_id: string
+  skill_id: string
 }
 
 export interface AchievementRow {

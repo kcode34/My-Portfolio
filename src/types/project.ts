@@ -25,6 +25,13 @@ export interface GalleryItem {
   alt: string
 }
 
+export interface ProjectSection {
+  id: string
+  label: string
+  body: string
+  media: GalleryItem[]
+}
+
 export interface ProjectDetailData extends ProjectCardData {
   problem: string
   action: string
@@ -32,4 +39,5 @@ export interface ProjectDetailData extends ProjectCardData {
   solution: string
   awardBody?: string
   gallery: GalleryItem[]
+  sections: ProjectSection[]
 }

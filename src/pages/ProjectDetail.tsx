@@ -1,10 +1,17 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useProjectBySlugQuery } from '../lib/queries/projects'
 import { SectionHeader } from '../components/SectionHeader'
 import { ProjectMediaGallery } from '../components/ProjectMediaGallery'
 import { AnimatedStatValue } from '../components/AnimatedStatValue'
 import { projectCategoryColors, projectCategoryLabels } from '../lib/projectCategory'
+import type { ProjectSection } from '../types/project'
+
+function cinemaRowClass(active: boolean) {
+  return active
+    ? 'relative left-1/2 grid w-screen max-w-[1400px] -translate-x-1/2 gap-10 px-6 transition-[max-width] duration-300 lg:grid-cols-[7fr_3fr]'
+    : 'grid gap-10 transition-[max-width] duration-300 lg:grid-cols-2'
+}
 
 function setMetaTag(attr: 'name' | 'property', key: string, content: string) {
   let tag = document.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`)
@@ -19,6 +26,7 @@ function setMetaTag(attr: 'name' | 'property', key: string, content: string) {
 export function ProjectDetail() {
   const { slug } = useParams()
   const { data: project, isLoading } = useProjectBySlugQuery(slug)
+  const [heroCinemaMode, setHeroCinemaMode] = useState(false)
 
   useEffect(() => {
     if (!project) return
@@ -76,9 +84,13 @@ export function ProjectDetail() {
         ← Back to projects
       </Link>
 
-      <div className="mt-6 grid gap-10 lg:grid-cols-2">
+      <div className={`mt-6 ${cinemaRowClass(heroCinemaMode)}`}>
         <div>
-          <ProjectMediaGallery items={mediaItems} />
+          <ProjectMediaGallery
+            items={mediaItems}
+            cinemaMode={heroCinemaMode}
+            onCinemaModeChange={setHeroCinemaMode}
+          />
         </div>
 
         <div>
@@ -149,6 +161,45 @@ export function ProjectDetail() {
           </div>
         </div>
       </div>
+
+      {project.sections.length > 0 && (
+        <div className="mt-16 space-y-16">
+          {project.sections.map((section, index) => (
+            <ProjectCustomSection key={section.id} index={index} section={section} />
+          ))}
+        </div>
+      )}
     </article>
+  )
+}
+
+function ProjectCustomSection({ index, section }: { index: number; section: ProjectSection }) {
+  const letterIndex = String.fromCharCode('D'.charCodeAt(0) + index)
+  const [cinemaMode, setCinemaMode] = useState(false)
+  const header = <SectionHeader index={letterIndex} label="Section" title={section.label} />
+
+  if (section.media.length === 0) {
+    return (
+      <section className="max-w-2xl">
+        {header}
+        {section.body && <p className="text-ink">{section.body}</p>}
+      </section>
+    )
+  }
+
+  return (
+    <section className={cinemaRowClass(cinemaMode)}>
+      <div>
+        <ProjectMediaGallery
+          items={section.media}
+          cinemaMode={cinemaMode}
+          onCinemaModeChange={setCinemaMode}
+        />
+      </div>
+      <div>
+        {header}
+        {section.body && <p className="text-ink">{section.body}</p>}
+      </div>
+    </section>
   )
 }
